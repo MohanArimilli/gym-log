@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Gym Log" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f14'/%3E%3Crect x='11' y='29' width='42' height='6' rx='2' fill='%2322c55e'/%3E%3Crect x='14' y='19' width='7' height='26' rx='2' fill='%23e5e7eb'/%3E%3Crect x='8' y='23' width='5' height='18' rx='2' fill='%2394a3b8'/%3E%3Crect x='43' y='19' width='7' height='26' rx='2' fill='%23e5e7eb'/%3E%3Crect x='51' y='23' width='5' height='18' rx='2' fill='%2394a3b8'/%3E%3C/svg%3E" />
+  <title>Gym Log</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #141a23;
+      --surface-2: #1b2330;
+      --border: #243041;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --placeholder: #64748b;
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --blue: #38bdf8;
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --radius: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      min-height: 100dvh;
+    }
+
+    body {
+      padding-bottom: calc(96px + var(--safe-bottom));
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 15, 20, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand .sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--placeholder);
+      flex-shrink: 0;
+    }
+
+    .sync-pill.synced .sync-dot { background: var(--green); }
+    .sync-pill.pending { border-color: rgba(245, 158, 11, 0.45); background: var(--amber-soft); color: #fcd34d; }
+    .sync-pill.pending .sync-dot { background: var(--amber); }
+    .sync-pill.syncing .sync-dot { background: var(--blue); animation: pulse 1s infinite; }
+    .sync-pill.error { border-color: rgba(239, 68, 68, 0.45); background: var(--red-soft); color: #fca5a5; }
+    .sync-pill.error .sync-dot { background: var(--red); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    /* 7-Day Tabs */
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      max-width: 600px;
+      margin: 10px auto 0;
+    }
+
+    .day-tab {
+      position: relative;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .day-tab.active {
+      background: #f1f5f9;
+      color: #0b0f14;
+      border-color: #f1f5f9;
+    }
+
+    .day-tab .today-dot {
+      position: absolute;
+      bottom: 4px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .day-tab.active .today-dot {
+      background: #0284c7;
+    }
+
+    /* Main Content */
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 12px 14px 0;
+    }
+
+    .banner {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.14), rgba(56, 189, 248, 0.1));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .banner strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
+    .banner span { color: var(--muted); }
+
+    .banner button {
+      flex-shrink: 0;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      background: var(--blue);
+      color: #062133;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .summary-bar strong { color: var(--text); }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--blue);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+
+    /* Exercise Cards */
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .ex-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 12px 8px;
+    }
+
+    .ex-title-wrap { min-width: 0; }
+
+    .ex-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      word-break: break-word;
+    }
+
+    .ex-meta {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .ex-remove {
+      background: none;
+      border: none;
+      color: var(--placeholder);
+      font-size: 20px;
+      line-height: 1;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ex-remove:active { background: var(--red-soft); color: var(--red); }
+
+    .set-head, .set-row {
+      display: grid;
+      grid-template-columns: 38px 1fr 1fr 50px;
+      gap: 8px;
+      align-items: center;
+      padding: 0 12px;
+    }
+
+    .set-head {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--placeholder);
+      text-transform: uppercase;
+      padding-bottom: 6px;
+      text-align: center;
+    }
+
+    .set-wrap {
+      border-top: 1px solid rgba(36, 48, 65, 0.65);
+      padding: 7px 0;
+    }
+
+    .set-wrap.synced { background: var(--green-soft); }
+    .set-wrap.pending { background: var(--amber-soft); }
+
+    .set-num {
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .set-num.has-note::after {
+      content: "";
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .num-input {
+      width: 100%;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d1219;
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 700;
+      text-align: center;
+      padding: 0 6px;
+      outline: none;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .num-input::-webkit-inner-spin-button,
+    .num-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .num-input::placeholder {
+      color: var(--placeholder);
+      opacity: 1;
+      font-weight: 500;
+    }
+
+    .num-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+    }
+
+    .check-btn {
+      width: 50px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .set-wrap.synced .check-btn {
+      background: var(--green);
+      border-color: var(--green);
+      color: #041b0c;
+    }
+
+    .set-wrap.pending .check-btn {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #241602;
+    }
+
+    .set-wrap.dirty .check-btn {
+      background: var(--surface-2);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .set-extra {
+      padding: 4px 12px 2px 58px;
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .note-input {
+      width: 100%;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0d1219;
+      color: var(--text);
+      font-size: 14px;
+      padding: 0 10px;
+      outline: none;
+    }
+
+    .note-input::placeholder {
+      color: var(--placeholder);
+      opacity: 1;
+    }
+
+    .note-input:focus { border-color: var(--blue); }
+
+    .prev-hint {
+      font-size: 11.5px;
+      color: var(--placeholder);
+    }
+
+    .ex-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(36, 48, 65, 0.65);
+      padding: 8px 12px;
+      gap: 8px;
+    }
+
+    .subtle-btn {
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 9px;
+      height: 36px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .subtle-btn:active { background: var(--surface-2); color: var(--text); }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    .empty-state h2 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      color: var(--text);
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 13.5px;
+    }
+
+    /* Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 15;
+      padding: 10px 14px calc(12px + var(--safe-bottom));
+      background: linear-gradient(to top, rgba(11, 15, 20, 0.98) 60%, rgba(11, 15, 20, 0));
+    }
+
+    .primary-btn {
+      display: block;
+      width: 100%;
+      max-width: 572px;
+      margin: 0 auto;
+      height: 50px;
+      border: none;
+      border-radius: 14px;
+      background: var(--green);
+      color: #05200e;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.25);
+    }
+
+    .primary-btn:active { transform: scale(0.99); }
+
+    /* Modals (Bottom Sheets) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.68);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 600px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      padding: 16px 16px calc(22px + var(--safe-bottom));
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border);
+      margin: 0 auto 14px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 46px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #0d1219;
+      color: var(--text);
+      font-size: 16px;
+      padding: 0 12px;
+      outline: none;
+    }
+
+    .text-input:focus { border-color: var(--blue); }
+
+    .text-input::placeholder {
+      color: var(--placeholder);
+      opacity: 1;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #0d1219;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 4px;
+    }
+
+    .stepper button {
+      width: 40px;
+      height: 36px;
+      border-radius: 8px;
+      border: none;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 19px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stepper span {
+      min-width: 28px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      height: 46px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.green {
+      background: var(--green);
+      border-color: var(--green);
+      color: #05200e;
+      font-weight: 700;
+    }
+
+    .btn.danger {
+      background: var(--red-soft);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    .status-box {
+      font-size: 12.5px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0d1219;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin-top: 8px;
+      word-break: break-word;
+    }
+
+    .status-box.ok { border-color: rgba(34, 197, 94, 0.4); color: #86efac; }
+    .status-box.err { border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(74px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(14px);
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 80;
+      max-width: 90vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <h1>Gym Log</h1>
+        <div class="sub" id="dateSubtitle">—</div>
+      </div>
+      <div class="top-actions">
+        <button class="sync-pill" id="syncPill" type="button" aria-label="Sync status">
+          <span class="sync-dot"></span>
+          <span id="syncText">Not set</span>
+        </button>
+        <button class="icon-btn" id="openSettingsBtn" type="button" aria-label="Settings">⚙</button>
+      </div>
+    </div>
+    <nav class="day-tabs" id="dayTabs" aria-label="Workout days"></nav>
+  </header>
+
+  <main class="container">
+    <div id="setupBanner" class="banner" style="display:none;">
+      <div>
+        <strong>Connect Google Sheets</strong>
+        <span>Paste your Apps Script URL once in Settings to sync.</span>
+      </div>
+      <button type="button" id="bannerSettingsBtn">Setup</button>
+    </div>
+
+    <div class="summary-bar">
+      <span id="summaryText"><strong>0</strong> exercises · <strong>0</strong> sets logged today</span>
+      <button type="button" class="link-btn" id="jumpTodayBtn" style="display:none;">Today</button>
+    </div>
+
+    <section id="exerciseList"></section>
+  </main>
+
+  <div class="bottom-bar">
+    <button type="button" class="primary-btn" id="openAddExerciseBtn">+ Add Exercise</button>
+  </div>
+
+  <!-- Add Exercise Modal -->
+  <div class="modal-backdrop" id="addExerciseModal" role="dialog" aria-modal="true" aria-labelledby="addExTitle">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h2 id="addExTitle">Add Exercise</h2>
+        <button type="button" class="icon-btn" data-close="addExerciseModal" aria-label="Close">×</button>
+      </div>
+      <form id="addExerciseForm">
+        <div class="field">
+          <label for="exerciseNameInput">Exercise name</label>
+          <input
+            type="text"
+            id="exerciseNameInput"
+            class="text-input"
+            placeholder="e.g. Bench Press"
+            list="exerciseSuggestions"
+            autocomplete="off"
+            required
+          />
+          <datalist id="exerciseSuggestions"></datalist>
+        </div>
+        <div class="field">
+          <label>Starting sets</label>
+          <div class="stepper">
+            <button type="button" id="decSetsBtn">−</button>
+            <span id="startingSetsVal">3</span>
+            <button type="button" id="incSetsBtn">+</button>
+          </div>
+        </div>
+        <button type="submit" class="btn green" style="width:100%;">Add to <span id="addExDayLabel">Mon</span></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h2 id="settingsTitle">Settings</h2>
+        <button type="button" class="icon-btn" data-close="settingsModal" aria-label="Close">×</button>
+      </div>
+
+      <div class="field">
+        <label for="scriptUrlInput">Google Apps Script Web App URL (/exec)</label>
+        <input
+          type="url"
+          id="scriptUrlInput"
+          class="text-input"
+          placeholder="https://script.google.com/macros/s/.../exec"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <div class="field">
+        <label for="secretKeyInput">Secret Key</label>
+        <input
+          type="password"
+          id="secretKeyInput"
+          class="text-input"
+          placeholder="Matches SECRET_KEY in Code.gs"
+          autocapitalize="none"
+          autocorrect="off"
+        />
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" id="testConnBtn">Test Connection</button>
+        <button type="button" class="btn green" id="saveSettingsBtn">Save Settings</button>
+      </div>
+
+      <div id="connStatus" class="status-box" style="display:none;"></div>
+
+      <hr class="divider" />
+
+      <div class="field">
+        <label>Offline Queue & Cache</label>
+        <div class="status-box" id="queueStatusBox">0 sets waiting to sync.</div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" id="forceSyncBtn">Sync Queue Now</button>
+        <button type="button" class="btn" id="refreshTabBtn">Refresh Sheet</button>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn danger" id="clearCacheBtn">Clear Cache</button>
+        <button type="button" class="btn danger" id="clearQueueBtn">Clear Queue</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const JS_DAY_TO_TAB = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+      const KEYS = {
+        settings: "gymlog_settings_v1",
+        cache: "gymlog_cache_v1",
+        local: "gymlog_local_v1",
+        queue: "gymlog_queue_v1",
+      };
+
+      const state = {
+        settings: loadJSON(KEYS.settings, { url: "", key: "" }),
+        cache: loadJSON(KEYS.cache, {}),
+        local: loadJSON(KEYS.local, {
+          addedByTab: {},
+          hiddenByTab: {},
+          setCountOverride: {},
+          todayLogs: {},
+        }),
+        queue: loadJSON(KEYS.queue, []),
+        activeTab: getTodayTab(),
+        todayStr: getLocalDateStr(),
+        expandedNotes: new Set(),
+        startingSets: 3,
+        isSyncing: false,
+        lastSyncError: "",
+      };
+
+      const els = {
+        dateSubtitle: document.getElementById("dateSubtitle"),
+        syncPill: document.getElementById("syncPill"),
+        syncText: document.getElementById("syncText"),
+        dayTabs: document.getElementById("dayTabs"),
+        setupBanner: document.getElementById("setupBanner"),
+        summaryText: document.getElementById("summaryText"),
+        jumpTodayBtn: document.getElementById("jumpTodayBtn"),
+        exerciseList: document.getElementById("exerciseList"),
+        addExerciseModal: document.getElementById("addExerciseModal"),
+        addExerciseForm: document.getElementById("addExerciseForm"),
+        exerciseNameInput: document.getElementById("exerciseNameInput"),
+        exerciseSuggestions: document.getElementById("exerciseSuggestions"),
+        startingSetsVal: document.getElementById("startingSetsVal"),
+        addExDayLabel: document.getElementById("addExDayLabel"),
+        settingsModal: document.getElementById("settingsModal"),
+        scriptUrlInput: document.getElementById("scriptUrlInput"),
+        secretKeyInput: document.getElementById("secretKeyInput"),
+        connStatus: document.getElementById("connStatus"),
+        queueStatusBox: document.getElementById("queueStatusBox"),
+        toast: document.getElementById("toast"),
+      };
+
+      let toastTimer = null;
+
+      /* ---------- Utility Helpers ---------- */
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (_) {
+          showToast("Storage full — clear cache in Settings");
+        }
+      }
+
+      function getLocalDateStr(d = new Date()) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function getTodayTab() {
+        return JS_DAY_TO_TAB[new Date().getDay()] || "Mon";
+      }
+
+      function formatShortDate(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+        const [y, m, d] = iso.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+      }
+
+      function formatHeaderDate() {
+        return new Date().toLocaleDateString("en-IN", {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+        });
+      }
+
+      function norm(name) {
+        return String(name || "").trim().toLowerCase();
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function makeId() {
+        return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+      }
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2300);
+      }
+
+      function hasConfig() {
+        return Boolean(state.settings.url && state.settings.url.trim().startsWith("http"));
+      }
+
+      function ensureLocalBuckets(tab) {
+        if (!state.local.addedByTab) state.local.addedByTab = {};
+        if (!state.local.hiddenByTab) state.local.hiddenByTab = {};
+        if (!state.local.setCountOverride) state.local.setCountOverride = {};
+        if (!state.local.todayLogs) state.local.todayLogs = {};
+        if (!state.local.addedByTab[tab]) state.local.addedByTab[tab] = [];
+        if (!state.local.hiddenByTab[tab]) state.local.hiddenByTab[tab] = [];
+        if (!state.local.setCountOverride[tab]) state.local.setCountOverride[tab] = {};
+        if (!state.local.todayLogs[state.todayStr]) state.local.todayLogs[state.todayStr] = {};
+        if (!state.local.todayLogs[state.todayStr][tab]) state.local.todayLogs[state.todayStr][tab] = {};
+      }
+
+      function hasVal(v) {
+        return v !== "" && v !== undefined && v !== null;
+      }
+
+      function generateAppleTouchIcon() {
+        try {
+          const c = document.createElement("canvas");
+          c.width = 180;
+          c.height = 180;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#0b0f14";
+          ctx.fillRect(0, 0, 180, 180);
+          ctx.fillStyle = "#22c55e";
+          ctx.fillRect(34, 82, 112, 16);
+          ctx.fillStyle = "#e5e7eb";
+          ctx.fillRect(40, 56, 18, 68);
+          ctx.fillRect(122, 56, 18, 68);
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillRect(24, 66, 12, 48);
+          ctx.fillRect(144, 66, 12, 48);
+          const link = document.createElement("link");
+          link.rel = "apple-touch-icon";
+          link.href = c.toDataURL("image/png");
+          document.head.appendChild(link);
+        } catch (_) {}
+      }
+
+      /* ---------- Data Merging ---------- */
+      function getMergedExercises(tab) {
+        ensureLocalBuckets(tab);
+        const hiddenSet = new Set(state.local.hiddenByTab[tab]);
+        const cachedTab = state.cache[tab] || { today: state.todayStr, exercises: [] };
+        const serverIsToday = cachedTab.today === state.todayStr;
+        const localToday = state.local.todayLogs[state.todayStr][tab] || {};
+
+        const order = [];
+        const map = {};
+
+        // 1. Cached server exercises
+        (cachedTab.exercises || []).forEach((ex) => {
+          const key = norm(ex.name);
+          if (!key || hiddenSet.has(key)) return;
+          const setsMap = {};
+          (ex.sets || []).forEach((s) => {
+            let prev = s.prev || null;
+            let today = null;
+            if (s.today) {
+              if (serverIsToday && s.today.date === state.todayStr) {
+                today = { ...s.today, status: "synced" };
+              } else {
+                prev = s.today; // Midnight rollover fallback
+              }
+            }
+            setsMap[s.set] = { set: s.set, prev, today };
+          });
+          map[key] = { name: ex.name, lastDate: ex.lastDate || null, setsMap };
+          order.push(key);
+        });
+
+        // 2. Locally added exercises for this tab
+        state.local.addedByTab[tab].forEach((added) => {
+          const key = norm(added.name);
+          if (!key || hiddenSet.has(key)) return;
+          if (!map[key]) {
+            map[key] = { name: added.name, lastDate: null, setsMap: {} };
+            order.push(key);
+          }
+          const target = Math.max(1, added.setCount || 3);
+          for (let n = 1; n <= target; n++) {
+            if (!map[key].setsMap[n]) map[key].setsMap[n] = { set: n, prev: null, today: null };
+          }
+        });
+
+        // 3. Apply today's local saves
+        Object.keys(localToday).forEach((k) => {
+          const entry = localToday[k];
+          if (!entry) return;
+          const exKey = norm(entry.exercise);
+          if (!exKey || hiddenSet.has(exKey)) return;
+          if (!map[exKey]) {
+            map[exKey] = { name: entry.exercise, lastDate: null, setsMap: {} };
+            order.push(exKey);
+          }
+          const sNum = Number(entry.set);
+          const cur = map[exKey].setsMap[sNum] || { set: sNum, prev: null, today: null };
+          cur.today = {
+            weight: entry.weight,
+            reps: entry.reps,
+            notes: entry.notes || "",
+            date: entry.date,
+            status: entry.status || "synced",
+          };
+          map[exKey].setsMap[sNum] = cur;
+        });
+
+        // 4. Overlay queued items for today (highest precedence)
+        state.queue.forEach((q) => {
+          if (q.tab !== tab || q.date !== state.todayStr) return;
+          const exKey = norm(q.exercise);
+          if (!exKey || hiddenSet.has(exKey)) return;
+          if (!map[exKey]) {
+            map[exKey] = { name: q.exercise, lastDate: null, setsMap: {} };
+            order.push(exKey);
+          }
+          const sNum = Number(q.set);
+          const cur = map[exKey].setsMap[sNum] || { set: sNum, prev: null, today: null };
+          cur.today = {
+            weight: q.weight,
+            reps: q.reps,
+            notes: q.notes || "",
+            date: q.date,
+            status: "pending",
+          };
+          map[exKey].setsMap[sNum] = cur;
+        });
+
+        // 5. Finalize ordered sets including setCountOverride
+        return order.map((exKey) => {
+          const item = map[exKey];
+          const existingNums = Object.keys(item.setsMap).map(Number);
+          const override = state.local.setCountOverride[tab][exKey] || 0;
+          const maxNum = Math.max(1, ...existingNums, override);
+          const sets = [];
+          for (let n = 1; n <= maxNum; n++) {
+            sets.push(item.setsMap[n] || { set: n, prev: null, today: null });
+          }
+          if (!item.lastDate) {
+            sets.forEach((s) => {
+              if (s.prev && s.prev.date && (!item.lastDate || s.prev.date > item.lastDate)) {
+                item.lastDate = s.prev.date;
+              }
+            });
+          }
+          return { name: item.name, exKey, lastDate: item.lastDate, sets };
+        });
+      }
+
+      function getAllKnownExerciseNames() {
+        const set = new Set();
+        DAYS.forEach((d) => {
+          const c = state.cache[d];
+          if (c && c.exercises) c.exercises.forEach((e) => set.add(e.name));
+          const added = (state.local.addedByTab && state.local.addedByTab[d]) || [];
+          added.forEach((e) => set.add(e.name));
+        });
+        return Array.from(set).sort((a, b) => a.localeCompare(b));
+      }
+
+      /* ---------- Rendering ---------- */
+      function renderAll() {
+        state.todayStr = getLocalDateStr();
+        const isToday = state.activeTab === getTodayTab();
+        els.dateSubtitle.textContent = isToday
+          ? `${formatHeaderDate()} · Today`
+          : `Viewing ${state.activeTab} · Today is ${getTodayTab()}`;
+        els.jumpTodayBtn.style.display = isToday ? "none" : "inline-block";
+        els.setupBanner.style.display = hasConfig() ? "none" : "flex";
+        els.addExDayLabel.textContent = state.activeTab;
+
+        renderDayTabs();
+        renderSyncStatus();
+        renderExercises();
+        renderSuggestions();
+      }
+
+      function renderDayTabs() {
+        const todayTab = getTodayTab();
+        els.dayTabs.innerHTML = DAYS.map((day) => {
+          const activeCls = day === state.activeTab ? "active" : "";
+          const dot = day === todayTab ? `<span class="today-dot"></span>` : "";
+          return `<button type="button" class="day-tab ${activeCls}" data-tab="${day}">${day}${dot}</button>`;
+        }).join("");
+      }
+
+      function renderSyncStatus() {
+        const count = state.queue.length;
+        els.syncPill.className = "sync-pill";
+
+        if (!hasConfig()) {
+          els.syncText.textContent = count > 0 ? `${count} local` : "Setup";
+          if (count > 0) els.syncPill.classList.add("pending");
+        } else if (state.isSyncing) {
+          els.syncPill.classList.add("syncing");
+          els.syncText.textContent = "Syncing…";
+        } else if (count > 0) {
+          els.syncPill.classList.add(state.lastSyncError ? "error" : "pending");
+          els.syncText.textContent = `${count} pending`;
+        } else if (state.lastSyncError) {
+          els.syncPill.classList.add("error");
+          els.syncText.textContent = "Retry";
+        } else {
+          els.syncPill.classList.add("synced");
+          els.syncText.textContent = "Synced";
+        }
+
+        const errNote = state.lastSyncError ? ` Last error: ${state.lastSyncError}` : "";
+        els.queueStatusBox.textContent = `${count} set${count === 1 ? "" : "s"} waiting to sync.${errNote}`;
+      }
+
+      function renderExercises() {
+        const exercises = getMergedExercises(state.activeTab);
+        let loggedSets = 0;
+        exercises.forEach((ex) => ex.sets.forEach((s) => { if (s.today) loggedSets++; }));
+        els.summaryText.innerHTML = `<strong>${exercises.length}</strong> exercise${exercises.length === 1 ? "" : "s"} · <strong>${loggedSets}</strong> set${loggedSets === 1 ? "" : "s"} logged today`;
+
+        if (exercises.length === 0) {
+          els.exerciseList.innerHTML = `
+            <div class="empty-state">
+              <h2>No workouts on ${escapeHtml(state.activeTab)} yet</h2>
+              <p>Tap <strong>+ Add Exercise</strong> below to build your routine. Next ${escapeHtml(state.activeTab)}, your previous weights appear greyed out inside each box.</p>
+            </div>
+          `;
+          return;
+        }
+
+        els.exerciseList.innerHTML = exercises
+          .map((ex) => {
+            const metaText = ex.lastDate
+              ? `Prev: ${formatShortDate(ex.lastDate)}`
+              : "First time logging";
+            const maxSet = ex.sets.length;
+            const lastSetToday = ex.sets[maxSet - 1]?.today;
+            const canTrimSet = maxSet > 1 && !lastSetToday;
+
+            const rowsHtml = ex.sets
+              .map((s) => {
+                const rowKey = `${ex.exKey}::${s.set}`;
+                const statusCls = s.today ? s.today.status : "";
+                const wVal = s.today && hasVal(s.today.weight) ? s.today.weight : "";
+                const rVal = s.today && hasVal(s.today.reps) ? s.today.reps : "";
+                const nVal = s.today ? s.today.notes || "" : "";
+                const wPrev = s.prev && hasVal(s.prev.weight) ? s.prev.weight : "";
+                const rPrev = s.prev && hasVal(s.prev.reps) ? s.prev.reps : "";
+                const wPh = wPrev !== "" ? wPrev : "kg";
+                const rPh = rPrev !== "" ? rPrev : "reps";
+                const noteOpen = state.expandedNotes.has(rowKey) || Boolean(nVal);
+                const hasNoteCls = nVal || (s.prev && s.prev.notes) ? "has-note" : "";
+                const prevSummary =
+                  s.prev && (wPrev !== "" || rPrev !== "")
+                    ? `Prev: ${wPrev !== "" ? wPrev + " kg" : "—"}${rPrev !== "" ? " × " + rPrev : ""}${s.prev.notes ? " · " + s.prev.notes : ""}`
+                    : "";
+                const showExtra = noteOpen || (s.today && prevSummary);
+
+                return `
+                  <div class="set-wrap ${statusCls}" data-ex="${escapeHtml(ex.name)}" data-exkey="${escapeHtml(ex.exKey)}" data-set="${s.set}">
+                    <div class="set-row">
+                      <button type="button" class="set-num ${hasNoteCls}" data-action="toggle-note" title="Add/view note">${s.set}</button>
+                      <input
+                        class="num-input"
+                        type="number"
+                        inputmode="decimal"
+                        step="0.5"
+                        min="0"
+                        data-field="weight"
+                        value="${escapeHtml(wVal)}"
+                        placeholder="${escapeHtml(wPh)}"
+                        data-prev="${escapeHtml(wPrev)}"
+                        aria-label="${escapeHtml(ex.name)} set ${s.set} weight"
+                      />
+                      <input
+                        class="num-input"
+                        type="number"
+                        inputmode="numeric"
+                        pattern="[0-9]*"
+                        min="0"
+                        data-field="reps"
+                        value="${escapeHtml(rVal)}"
+                        placeholder="${escapeHtml(rPh)}"
+                        data-prev="${escapeHtml(rPrev)}"
+                        aria-label="${escapeHtml(ex.name)} set ${s.set} reps"
+                      />
+                      <button type="button" class="check-btn" data-action="save-set" aria-label="Save set">✓</button>
+                    </div>
+                    ${
+                      showExtra
+                        ? `<div class="set-extra">
+                            ${s.today && prevSummary ? `<span class="prev-hint">${escapeHtml(prevSummary)}</span>` : ""}
+                            ${
+                              noteOpen
+                                ? `<input
+                                    class="note-input"
+                                    type="text"
+                                    data-field="notes"
+                                    value="${escapeHtml(nVal)}"
+                                    placeholder="${escapeHtml(s.prev && s.prev.notes ? "Prev note: " + s.prev.notes : "Note (e.g. pause reps, RPE 8)")}"
+                                  />`
+                                : ""
+                            }
+                          </div>`
+                        : ""
+                    }
+                  </div>
+                `;
+              })
+              .join("");
+
+            return `
+              <article class="exercise-card" data-ex="${escapeHtml(ex.name)}" data-exkey="${escapeHtml(ex.exKey)}">
+                <div class="ex-header">
+                  <div class="ex-title-wrap">
+                    <h2 class="ex-title">${escapeHtml(ex.name)}</h2>
+                    <div class="ex-meta">${escapeHtml(metaText)} · Tap set # for notes</div>
+                  </div>
+                  <button type="button" class="ex-remove" data-action="remove-ex" title="Hide from ${escapeHtml(state.activeTab)}">×</button>
+                </div>
+                <div class="set-head">
+                  <span>Set</span>
+                  <span>Weight (kg)</span>
+                  <span>Reps</span>
+                  <span>Done</span>
+                </div>
+                ${rowsHtml}
+                <div class="ex-footer">
+                  <button type="button" class="subtle-btn" data-action="add-set">+ Add Set</button>
+                  ${canTrimSet ? `<button type="button" class="subtle-btn" data-action="trim-set">− Set ${maxSet}</button>` : ""}
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function renderSuggestions() {
+        els.exerciseSuggestions.innerHTML = getAllKnownExerciseNames()
+          .map((n) => `<option value="${escapeHtml(n)}"></option>`)
+          .join("");
+      }
+
+      /* ---------- Logging & Queue Engine ---------- */
+      function handleSaveSet(wrap) {
+        const exercise = wrap.dataset.ex;
+        const exKey = wrap.dataset.exkey;
+        const setNum = Number(wrap.dataset.set);
+        const wInput = wrap.querySelector('[data-field="weight"]');
+        const rInput = wrap.querySelector('[data-field="reps"]');
+        const nInput = wrap.querySelector('[data-field="notes"]');
+
+        let wRaw = wInput.value.trim();
+        let rRaw = rInput.value.trim();
+        const nRaw = nInput ? nInput.value.trim() : "";
+
+        // Auto-copy greyed-out previous value when left blank and user taps ✓
+        if (wRaw === "" && wInput.dataset.prev !== "") {
+          wRaw = wInput.dataset.prev;
+          wInput.value = wRaw;
+        }
+        if (rRaw === "" && rInput.dataset.prev !== "") {
+          rRaw = rInput.dataset.prev;
+          rInput.value = rRaw;
+        }
+
+        if (wRaw === "" && rRaw === "") {
+          showToast("Enter weight or reps first");
+          wInput.focus();
+          return;
+        }
+
+        const weight = wRaw === "" ? "" : Math.round(Number(wRaw) * 100) / 100;
+        const reps = rRaw === "" ? "" : Math.round(Number(rRaw));
+
+        if ((weight !== "" && (isNaN(weight) || weight < 0)) || (reps !== "" && (isNaN(reps) || reps < 0))) {
+          showToast("Enter valid non-negative numbers");
+          return;
+        }
+
+        const tab = state.activeTab;
+        const date = state.todayStr;
+        const clientId = makeId();
+
+        ensureLocalBuckets(tab);
+        state.local.todayLogs[date][tab][`${exKey}::${setNum}`] = {
+          exercise,
+          set: setNum,
+          weight,
+          reps,
+          notes: nRaw,
+          date,
+          clientId,
+          status: "pending",
+        };
+        saveJSON(KEYS.local, state.local);
+
+        // Deduplicate inside offline queue for same (tab, date, exercise, set)
+        state.queue = state.queue.filter(
+          (q) => !(q.tab === tab && q.date === date && norm(q.exercise) === exKey && Number(q.set) === setNum)
+        );
+        state.queue.push({ clientId, tab, date, exercise, set: setNum, weight, reps, notes: nRaw, queuedAt: Date.now() });
+        saveJSON(KEYS.queue, state.queue);
+
+        // Update row visuals immediately without losing scroll position
+        wrap.classList.remove("dirty", "synced");
+        wrap.classList.add("pending");
+        renderSyncStatus();
+
+        const summary = `${weight !== "" ? weight + " kg" : ""}${weight !== "" && reps !== "" ? " × " : ""}${reps !== "" ? reps : ""}`;
+        showToast(hasConfig() && navigator.onLine ? `Saved ${summary}` : `Queued offline: ${summary}`);
+
+        // Refresh logged counter smoothly
+        const exercises = getMergedExercises(tab);
+        let loggedSets = 0;
+        exercises.forEach((ex) => ex.sets.forEach((s) => { if (s.today) loggedSets++; }));
+        els.summaryText.innerHTML = `<strong>${exercises.length}</strong> exercise${exercises.length === 1 ? "" : "s"} · <strong>${loggedSets}</strong> set${loggedSets === 1 ? "" : "s"} logged today`;
+
+        flushQueue();
+      }
+
+      async function flushQueue(manual = false) {
+        if (state.isSyncing) return;
+        if (!hasConfig()) {
+          if (manual) openModal("settingsModal");
+          return;
+        }
+        if (state.queue.length === 0) {
+          if (manual) {
+            await fetchTab(state.activeTab, false);
+          }
+          return;
+        }
+        if (!navigator.onLine) {
+          state.lastSyncError = "Offline";
+          renderSyncStatus();
+          if (manual) showToast("Offline — queued sets will sync later");
+          return;
+        }
+
+        state.isSyncing = true;
+        state.lastSyncError = "";
+        renderSyncStatus();
+
+        const batch = [...state.queue];
+        try {
+          // text/plain avoids CORS preflight OPTIONS requests on Google Apps Script
+          const res = await fetch(state.settings.url.trim(), {
+            method: "POST",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ key: state.settings.key || "", entries: batch }),
+          });
+          const data = await res.json();
+
+          if (!data || !data.ok) {
+            throw new Error((data && data.error) || "Sync rejected");
+          }
+
+          const ackSet = new Set(data.ackIds || []);
+          state.queue = state.queue.filter((q) => !ackSet.has(q.clientId));
+          saveJSON(KEYS.queue, state.queue);
+
+          // Flip acknowledged local logs to synced
+          Object.keys(state.local.todayLogs || {}).forEach((d) => {
+            Object.keys(state.local.todayLogs[d] || {}).forEach((t) => {
+              Object.keys(state.local.todayLogs[d][t] || {}).forEach((k) => {
+                const entry = state.local.todayLogs[d][t][k];
+                if (entry && ackSet.has(entry.clientId)) {
+                  entry.status = "synced";
+                }
+              });
+            });
+          });
+          saveJSON(KEYS.local, state.local);
+
+          state.lastSyncError = "";
+          if (manual || batch.length > 1) {
+            showToast(`Synced ${ackSet.size} set${ackSet.size === 1 ? "" : "s"}`);
+          }
+
+          // Only re-render DOM if user isn't actively typing into an input
+          const activeTag = document.activeElement && document.activeElement.tagName;
+          if (activeTag !== "INPUT") {
+            renderExercises();
+          } else {
+            document.querySelectorAll(".set-wrap.pending").forEach((el) => {
+              const exKey = el.dataset.exkey;
+              const sNum = el.dataset.set;
+              const entry =
+                state.local.todayLogs[state.todayStr] &&
+                state.local.todayLogs[state.todayStr][state.activeTab] &&
+                state.local.todayLogs[state.todayStr][state.activeTab][`${exKey}::${sNum}`];
+              if (entry && entry.status === "synced") {
+                el.classList.remove("pending");
+                el.classList.add("synced");
+              }
+            });
+          }
+        } catch (err) {
+          state.lastSyncError = err.message || "Network error";
+          if (manual) showToast("Sync failed — kept in queue");
+        } finally {
+          state.isSyncing = false;
+          renderSyncStatus();
+        }
+      }
+
+      async function fetchTab(tab, silent = true) {
+        if (!hasConfig() || !navigator.onLine) return;
+        try {
+          const qs = new URLSearchParams({
+            action: "tab",
+            tab,
+            key: state.settings.key || "",
+          });
+          const res = await fetch(`${state.settings.url.trim()}?${qs.toString()}`, {
+            method: "GET",
+            redirect: "follow",
+          });
+          const data = await res.json();
+          if (!data || !data.ok) {
+            throw new Error((data && data.error) || "Failed to load sheet");
+          }
+          state.cache[tab] = {
+            fetchedAt: Date.now(),
+            today: data.today || state.todayStr,
+            exercises: data.exercises || [],
+          };
+          saveJSON(KEYS.cache, state.cache);
+          state.lastSyncError = "";
+
+          // Avoid overwriting focused inputs while typing
+          const activeTag = document.activeElement && document.activeElement.tagName;
+          if (state.activeTab === tab && activeTag !== "INPUT") {
+            renderExercises();
+            renderSuggestions();
+          }
+          renderSyncStatus();
+          if (!silent) showToast(`Refreshed ${tab}`);
+        } catch (err) {
+          state.lastSyncError = err.message || "Load error";
+          renderSyncStatus();
+          if (!silent) showToast(`Refresh failed: ${state.lastSyncError}`);
+        }
+      }
+
+      /* ---------- Modals ---------- */
+      function openModal(id) {
+        if (id === "settingsModal") {
+          els.scriptUrlInput.value = state.settings.url || "";
+          els.secretKeyInput.value = state.settings.key || "";
+          els.connStatus.style.display = "none";
+          renderSyncStatus();
+        }
+        document.getElementById(id).classList.add("open");
+        if (id === "addExerciseModal") {
+          setTimeout(() => els.exerciseNameInput.focus(), 80);
+        }
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      /* ---------- Event Listeners ---------- */
+      els.dayTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tab]");
+        if (!btn) return;
+        const tab = btn.dataset.tab;
+        if (tab === state.activeTab) return;
+        state.activeTab = tab;
+        renderAll();
+        fetchTab(tab, true);
+      });
+
+      els.jumpTodayBtn.addEventListener("click", () => {
+        state.activeTab = getTodayTab();
+        renderAll();
+        fetchTab(state.activeTab, true);
+      });
+
+      els.syncPill.addEventListener("click", () => flushQueue(true));
+      document.getElementById("openSettingsBtn").addEventListener("click", () => openModal("settingsModal"));
+      document.getElementById("bannerSettingsBtn").addEventListener("click", () => openModal("settingsModal"));
+      document.getElementById("openAddExerciseBtn").addEventListener("click", () => openModal("addExerciseModal"));
+
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) backdrop.classList.remove("open");
+        });
+      });
+
+      document.getElementById("decSetsBtn").addEventListener("click", () => {
+        state.startingSets = Math.max(1, state.startingSets - 1);
+        els.startingSetsVal.textContent = state.startingSets;
+      });
+
+      document.getElementById("incSetsBtn").addEventListener("click", () => {
+        state.startingSets = Math.min(12, state.startingSets + 1);
+        els.startingSetsVal.textContent = state.startingSets;
+      });
+
+      els.addExerciseForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = els.exerciseNameInput.value.trim();
+        if (!name) return;
+        const tab = state.activeTab;
+        const exKey = norm(name);
+        ensureLocalBuckets(tab);
+
+        // Unhide if previously hidden
+        state.local.hiddenByTab[tab] = state.local.hiddenByTab[tab].filter((k) => k !== exKey);
+        const existing = state.local.addedByTab[tab].find((a) => norm(a.name) === exKey);
+        if (!existing) {
+          state.local.addedByTab[tab].push({ name, setCount: state.startingSets });
+        }
+        saveJSON(KEYS.local, state.local);
+
+        els.exerciseNameInput.value = "";
+        closeModal("addExerciseModal");
+        renderExercises();
+        renderSuggestions();
+
+        const targetCard = els.exerciseList.querySelector(`[data-exkey="${CSS.escape(exKey)}"]`);
+        if (targetCard) {
+          targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        showToast(`Added ${name}`);
+      });
+
+      // Delegated clicks inside exercise cards
+      els.exerciseList.addEventListener("click", (e) => {
+        const actionBtn = e.target.closest("[data-action]");
+        if (!actionBtn) return;
+        const action = actionBtn.dataset.action;
+
+        if (action === "save-set") {
+          handleSaveSet(actionBtn.closest(".set-wrap"));
+        } else if (action === "toggle-note") {
+          const wrap = actionBtn.closest(".set-wrap");
+          const rowKey = `${wrap.dataset.exkey}::${wrap.dataset.set}`;
+          if (state.expandedNotes.has(rowKey)) {
+            state.expandedNotes.delete(rowKey);
+          } else {
+            state.expandedNotes.add(rowKey);
+          }
+          renderExercises();
+        } else if (action === "add-set") {
+          const card = actionBtn.closest(".exercise-card");
+          const tab = state.activeTab;
+          const exKey = card.dataset.exkey;
+          const current = card.querySelectorAll(".set-wrap").length;
+          ensureLocalBuckets(tab);
+          state.local.setCountOverride[tab][exKey] = current + 1;
+          saveJSON(KEYS.local, state.local);
+          renderExercises();
+          const newCard = els.exerciseList.querySelector(`[data-exkey="${CSS.escape(exKey)}"]`);
+          const inputs = newCard ? newCard.querySelectorAll('[data-field="weight"]') : [];
+          if (inputs.length) inputs[inputs.length - 1].focus();
+        } else if (action === "trim-set") {
+          const card = actionBtn.closest(".exercise-card");
+          const tab = state.activeTab;
+          const exKey = card.dataset.exkey;
+          const current = card.querySelectorAll(".set-wrap").length;
+          if (current <= 1) return;
+          ensureLocalBuckets(tab);
+          const added = state.local.addedByTab[tab].find((a) => norm(a.name) === exKey);
+          if (added && added.setCount >= current) added.setCount = current - 1;
+          state.local.setCountOverride[tab][exKey] = current - 1;
+          saveJSON(KEYS.local, state.local);
+          renderExercises();
+        } else if (action === "remove-ex") {
+          const card = actionBtn.closest(".exercise-card");
+          const name = card.dataset.ex;
+          const exKey = card.dataset.exkey;
+          const tab = state.activeTab;
+          if (!confirm(`Hide "${name}" from ${tab}? Past records stay safely in Google Sheets.`)) return;
+          ensureLocalBuckets(tab);
+          if (!state.local.hiddenByTab[tab].includes(exKey)) {
+            state.local.hiddenByTab[tab].push(exKey);
+          }
+          state.local.addedByTab[tab] = state.local.addedByTab[tab].filter((a) => norm(a.name) !== exKey);
+          saveJSON(KEYS.local, state.local);
+          renderExercises();
+          showToast(`Hidden from ${tab}`);
+        }
+      });
+
+      // Mark already-saved rows as dirty when edited
+      els.exerciseList.addEventListener("input", (e) => {
+        const wrap = e.target.closest(".set-wrap");
+        if (wrap && (wrap.classList.contains("synced") || wrap.classList.contains("pending"))) {
+          wrap.classList.add("dirty");
+        }
+      });
+
+      // Keyboard Enter flow: Weight -> Reps -> Save
+      els.exerciseList.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter") return;
+        const field = e.target.dataset.field;
+        const wrap = e.target.closest(".set-wrap");
+        if (!wrap) return;
+        if (field === "weight") {
+          e.preventDefault();
+          const r = wrap.querySelector('[data-field="reps"]');
+          if (r) r.focus();
+        } else if (field === "reps" || field === "notes") {
+          e.preventDefault();
+          e.target.blur();
+          handleSaveSet(wrap);
+        }
+      });
+
+      // Settings actions
+      document.getElementById("testConnBtn").addEventListener("click", async () => {
+        const url = els.scriptUrlInput.value.trim();
+        const key = els.secretKeyInput.value.trim();
+        els.connStatus.style.display = "block";
+        els.connStatus.className = "status-box";
+        if (!url.startsWith("http")) {
+          els.connStatus.classList.add("err");
+          els.connStatus.textContent = "Paste a valid https://script.google.com/.../exec URL first.";
+          return;
+        }
+        els.connStatus.textContent = "Testing connection…";
+        try {
+          const qs = new URLSearchParams({ action: "ping", key });
+          const res = await fetch(`${url}?${qs.toString()}`, { method: "GET", redirect: "follow" });
+          const data = await res.json();
+          if (data && data.ok) {
+            els.connStatus.classList.add("ok");
+            els.connStatus.textContent = `Connected! Server date: ${data.today}. Tabs: ${(data.tabs || []).join(", ")}`;
+          } else {
+            throw new Error((data && data.error) || "Unexpected response");
+          }
+        } catch (err) {
+          els.connStatus.classList.add("err");
+          els.connStatus.textContent = `Failed: ${err.message}`;
+        }
+      });
+
+      document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+        state.settings = {
+          url: els.scriptUrlInput.value.trim(),
+          key: els.secretKeyInput.value.trim(),
+        };
+        saveJSON(KEYS.settings, state.settings);
+        state.lastSyncError = "";
+        closeModal("settingsModal");
+        renderAll();
+        if (hasConfig()) {
+          showToast("Settings saved — syncing…");
+          await flushQueue(false);
+          await fetchTab(state.activeTab, false);
+        }
+      });
+
+      document.getElementById("forceSyncBtn").addEventListener("click", () => flushQueue(true));
+      document.getElementById("refreshTabBtn").addEventListener("click", async () => {
+        await fetchTab(state.activeTab, false);
+        closeModal("settingsModal");
+      });
+
+      document.getElementById("clearCacheBtn").addEventListener("click", () => {
+        if (!confirm("Clear cached sheet data from this phone? Your Google Sheet and pending queue stay safe.")) return;
+        state.cache = {};
+        saveJSON(KEYS.cache, state.cache);
+        renderExercises();
+        showToast("Cache cleared");
+        fetchTab(state.activeTab, true);
+      });
+
+      document.getElementById("clearQueueBtn").addEventListener("click", () => {
+        if (state.queue.length === 0) return showToast("Queue is already empty");
+        if (!confirm(`Delete ${state.queue.length} unsynced set(s) from the offline queue?`)) return;
+        state.queue = [];
+        saveJSON(KEYS.queue, state.queue);
+        state.lastSyncError = "";
+        renderSyncStatus();
+        renderExercises();
+        showToast("Queue cleared");
+      });
+
+      window.addEventListener("online", () => {
+        showToast("Back online — syncing…");
+        flushQueue(false);
+      });
+
+      window.addEventListener("offline", () => {
+        renderSyncStatus();
+      });
+
+      // Init
+      generateAppleTouchIcon();
+      renderAll();
+      if (hasConfig()) {
+        flushQueue(false).then(() => fetchTab(state.activeTab, true));
+      }
+    })();
+  </script>
+</body>
+</html>
