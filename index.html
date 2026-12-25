@@ -25,6 +25,7 @@
       --amber: #f59e0b;
       --amber-soft: rgba(245, 158, 11, 0.16);
       --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
       --red: #ef4444;
       --red-soft: rgba(239, 68, 68, 0.15);
       --radius: 14px;
@@ -73,9 +74,7 @@
       margin: 0 auto;
     }
 
-    .brand {
-      min-width: 0;
-    }
+    .brand { min-width: 0; }
 
     .brand h1 {
       margin: 0;
@@ -472,10 +471,204 @@
 
     .subtle-btn:active { background: var(--surface-2); color: var(--text); }
 
+    /* Progress Graph Card */
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 12px 12px;
+      margin-top: 14px;
+      margin-bottom: 12px;
+    }
+
+    .progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .progress-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .progress-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .delta-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .delta-badge.up {
+      background: var(--green-soft);
+      color: #4ade80;
+    }
+
+    .delta-badge.down {
+      background: var(--amber-soft);
+      color: #fbbf24;
+    }
+
+    .graph-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .graph-select {
+      width: 100%;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d1219;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 0 34px 0 12px;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+
+    .graph-select:focus { border-color: var(--blue); }
+
+    .metric-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .metric-pills::-webkit-scrollbar { display: none; }
+
+    .metric-pill {
+      flex: 1;
+      min-width: fit-content;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .metric-pill.active {
+      background: var(--blue-soft);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+    }
+
+    .metric-pill.active.green-mode {
+      background: var(--green-soft);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #86efac;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .stat-tile {
+      background: #0d1219;
+      border: 1px solid rgba(36, 48, 65, 0.8);
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .stat-tile .k {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--placeholder);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-tile .v {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chart-box {
+      background: #0d1219;
+      border: 1px solid rgba(36, 48, 65, 0.85);
+      border-radius: 12px;
+      padding: 10px 8px 6px;
+      position: relative;
+    }
+
+    .chart-readout {
+      min-height: 18px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 4px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chart-readout strong { color: var(--text); }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .chart-point-hit { cursor: pointer; }
+
+    .chart-empty {
+      text-align: center;
+      padding: 34px 14px;
+      font-size: 13px;
+      color: var(--placeholder);
+    }
+
+    .chart-note {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--placeholder);
+      text-align: center;
+      line-height: 1.35;
+    }
+
     /* Empty State */
     .empty-state {
       text-align: center;
-      padding: 44px 20px;
+      padding: 40px 20px;
       background: var(--surface);
       border: 1px dashed var(--border);
       border-radius: var(--radius);
@@ -740,6 +933,31 @@
     </div>
 
     <section id="exerciseList"></section>
+
+    <!-- Progress Graph Below Workouts -->
+    <section id="progressSection" class="progress-card" style="display:none;" aria-label="Progress graph">
+      <div class="progress-head">
+        <div>
+          <h2 class="progress-title">Progress Graph</h2>
+          <div class="progress-sub" id="progressSub">—</div>
+        </div>
+        <span class="delta-badge" id="progressDelta" style="display:none;">—</span>
+      </div>
+
+      <div class="graph-controls">
+        <select id="graphExerciseSelect" class="graph-select" aria-label="Select exercise to graph"></select>
+        <div class="metric-pills" id="graphMetricPills"></div>
+      </div>
+
+      <div class="stats-strip" id="graphStatsStrip"></div>
+
+      <div class="chart-box">
+        <div class="chart-readout" id="chartReadout"></div>
+        <div id="chartContainer"></div>
+      </div>
+
+      <div class="chart-note" id="chartNote" style="display:none;"></div>
+    </section>
   </main>
 
   <div class="bottom-bar">
@@ -849,6 +1067,8 @@
 
       const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
       const JS_DAY_TO_TAB = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const ALL_KEY = "__all__";
+      const FETCH_TIMEOUT_MS = 25000;
 
       const KEYS = {
         settings: "gymlog_settings_v1",
@@ -873,6 +1093,10 @@
         startingSets: 3,
         isSyncing: false,
         lastSyncError: "",
+        graphTarget: "",
+        graphMetric: "weight",
+        selectedPointIdx: null,
+        currentSeries: [],
       };
 
       const els = {
@@ -884,6 +1108,15 @@
         summaryText: document.getElementById("summaryText"),
         jumpTodayBtn: document.getElementById("jumpTodayBtn"),
         exerciseList: document.getElementById("exerciseList"),
+        progressSection: document.getElementById("progressSection"),
+        progressSub: document.getElementById("progressSub"),
+        progressDelta: document.getElementById("progressDelta"),
+        graphExerciseSelect: document.getElementById("graphExerciseSelect"),
+        graphMetricPills: document.getElementById("graphMetricPills"),
+        graphStatsStrip: document.getElementById("graphStatsStrip"),
+        chartReadout: document.getElementById("chartReadout"),
+        chartContainer: document.getElementById("chartContainer"),
+        chartNote: document.getElementById("chartNote"),
         addExerciseModal: document.getElementById("addExerciseModal"),
         addExerciseForm: document.getElementById("addExerciseForm"),
         exerciseNameInput: document.getElementById("exerciseNameInput"),
@@ -972,6 +1205,25 @@
         return Boolean(state.settings.url && state.settings.url.trim().startsWith("http"));
       }
 
+      function hasVal(v) {
+        return v !== "" && v !== undefined && v !== null;
+      }
+
+      function fmtNum(val, maxDec = 1) {
+        if (!hasVal(val) || isNaN(val)) return "—";
+        const n = Number(val);
+        if (Math.abs(n) >= 1000) {
+          return Math.round(n).toLocaleString("en-IN");
+        }
+        return Number.isInteger(n) ? String(n) : String(Math.round(n * Math.pow(10, maxDec)) / Math.pow(10, maxDec));
+      }
+
+      function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+      }
+
       function ensureLocalBuckets(tab) {
         if (!state.local.addedByTab) state.local.addedByTab = {};
         if (!state.local.hiddenByTab) state.local.hiddenByTab = {};
@@ -982,10 +1234,6 @@
         if (!state.local.setCountOverride[tab]) state.local.setCountOverride[tab] = {};
         if (!state.local.todayLogs[state.todayStr]) state.local.todayLogs[state.todayStr] = {};
         if (!state.local.todayLogs[state.todayStr][tab]) state.local.todayLogs[state.todayStr][tab] = {};
-      }
-
-      function hasVal(v) {
-        return v !== "" && v !== undefined && v !== null;
       }
 
       function generateAppleTouchIcon() {
@@ -1039,7 +1287,12 @@
             }
             setsMap[s.set] = { set: s.set, prev, today };
           });
-          map[key] = { name: ex.name, lastDate: ex.lastDate || null, setsMap };
+          map[key] = {
+            name: ex.name,
+            lastDate: ex.lastDate || null,
+            history: Array.isArray(ex.history) ? ex.history : null,
+            setsMap,
+          };
           order.push(key);
         });
 
@@ -1048,7 +1301,7 @@
           const key = norm(added.name);
           if (!key || hiddenSet.has(key)) return;
           if (!map[key]) {
-            map[key] = { name: added.name, lastDate: null, setsMap: {} };
+            map[key] = { name: added.name, lastDate: null, history: null, setsMap: {} };
             order.push(key);
           }
           const target = Math.max(1, added.setCount || 3);
@@ -1064,7 +1317,7 @@
           const exKey = norm(entry.exercise);
           if (!exKey || hiddenSet.has(exKey)) return;
           if (!map[exKey]) {
-            map[exKey] = { name: entry.exercise, lastDate: null, setsMap: {} };
+            map[exKey] = { name: entry.exercise, lastDate: null, history: null, setsMap: {} };
             order.push(exKey);
           }
           const sNum = Number(entry.set);
@@ -1085,7 +1338,7 @@
           const exKey = norm(q.exercise);
           if (!exKey || hiddenSet.has(exKey)) return;
           if (!map[exKey]) {
-            map[exKey] = { name: q.exercise, lastDate: null, setsMap: {} };
+            map[exKey] = { name: q.exercise, lastDate: null, history: null, setsMap: {} };
             order.push(exKey);
           }
           const sNum = Number(q.set);
@@ -1117,7 +1370,7 @@
               }
             });
           }
-          return { name: item.name, exKey, lastDate: item.lastDate, sets };
+          return { name: item.name, exKey, lastDate: item.lastDate, history: item.history, sets };
         });
       }
 
@@ -1130,6 +1383,167 @@
           added.forEach((e) => set.add(e.name));
         });
         return Array.from(set).sort((a, b) => a.localeCompare(b));
+      }
+
+      /* ---------- Graph Data Builders ---------- */
+      function computePointFromEntries(date, entries) {
+        let maxWeight = null;
+        let bestReps = 0;
+        let volume = 0;
+        let est1RM = null;
+        let setsCount = 0;
+
+        entries.forEach((e) => {
+          if (!e) return;
+          const hasW = hasVal(e.weight) && !isNaN(Number(e.weight));
+          const hasR = hasVal(e.reps) && !isNaN(Number(e.reps));
+          if (!hasW && !hasR) return;
+          const w = hasW ? Number(e.weight) : 0;
+          const r = hasR ? Number(e.reps) : 0;
+          setsCount++;
+
+          if (hasW && w > 0) {
+            if (maxWeight === null || w > maxWeight || (w === maxWeight && r > bestReps)) {
+              maxWeight = Math.round(w * 100) / 100;
+              bestReps = r;
+            }
+            const e1 = r > 1 ? w * (1 + r / 30) : w;
+            if (est1RM === null || e1 > est1RM) {
+              est1RM = Math.round(e1 * 10) / 10;
+            }
+            if (r > 0) {
+              volume += w * r;
+            }
+          }
+        });
+
+        if (setsCount === 0) return null;
+        return {
+          date,
+          maxWeight,
+          bestReps,
+          volume: Math.round(volume),
+          est1RM,
+          setsCount,
+        };
+      }
+
+      function buildExerciseSeries(ex) {
+        const byDate = {};
+
+        if (Array.isArray(ex.history) && ex.history.length > 0) {
+          ex.history.forEach((h) => {
+            if (!h || !h.date || h.date >= state.todayStr) return;
+            byDate[h.date] = {
+              date: h.date,
+              maxWeight: hasVal(h.maxWeight) ? Number(h.maxWeight) : null,
+              bestReps: hasVal(h.bestReps) ? Number(h.bestReps) : 0,
+              volume: hasVal(h.volume) ? Math.round(Number(h.volume)) : 0,
+              est1RM: hasVal(h.est1RM) ? Math.round(Number(h.est1RM) * 10) / 10 : null,
+              setsCount: hasVal(h.setsCount) ? Number(h.setsCount) : 0,
+            };
+          });
+        } else {
+          // Fallback when running legacy Code.gs without history array
+          const prevByDate = {};
+          ex.sets.forEach((s) => {
+            if (s.prev && s.prev.date) {
+              if (!prevByDate[s.prev.date]) prevByDate[s.prev.date] = [];
+              prevByDate[s.prev.date].push(s.prev);
+            }
+          });
+          Object.keys(prevByDate).forEach((d) => {
+            const pt = computePointFromEntries(d, prevByDate[d]);
+            if (pt) byDate[d] = pt;
+          });
+        }
+
+        // Overlay live today entries from merged UI state
+        const todayEntries = ex.sets.map((s) => s.today).filter(Boolean);
+        const todayPt = computePointFromEntries(state.todayStr, todayEntries);
+        if (todayPt) {
+          todayPt.isToday = true;
+          byDate[state.todayStr] = todayPt;
+        }
+
+        return Object.keys(byDate)
+          .sort()
+          .map((d) => byDate[d]);
+      }
+
+      function buildSessionSeries(tab, exercises) {
+        const cachedTab = state.cache[tab] || {};
+        const byDate = {};
+
+        if (Array.isArray(cachedTab.sessionHistory) && cachedTab.sessionHistory.length > 0) {
+          cachedTab.sessionHistory.forEach((s) => {
+            if (!s || !s.date || s.date >= state.todayStr) return;
+            byDate[s.date] = {
+              date: s.date,
+              volume: Math.round(Number(s.volume) || 0),
+              setsCount: Number(s.setsCount) || 0,
+              exercisesCount: Number(s.exercisesCount) || 0,
+            };
+          });
+        } else {
+          // Fallback aggregating prev entries across exercises on this tab
+          const prevDates = {};
+          exercises.forEach((ex) => {
+            ex.sets.forEach((s) => {
+              if (s.prev && s.prev.date) {
+                if (!prevDates[s.prev.date]) prevDates[s.prev.date] = { volume: 0, setsCount: 0, exSet: new Set() };
+                const w = hasVal(s.prev.weight) ? Number(s.prev.weight) : 0;
+                const r = hasVal(s.prev.reps) ? Number(s.prev.reps) : 0;
+                if (w > 0 || r > 0) {
+                  prevDates[s.prev.date].setsCount++;
+                  prevDates[s.prev.date].exSet.add(ex.exKey);
+                  if (w > 0 && r > 0) prevDates[s.prev.date].volume += w * r;
+                }
+              }
+            });
+          });
+          Object.keys(prevDates).forEach((d) => {
+            byDate[d] = {
+              date: d,
+              volume: Math.round(prevDates[d].volume),
+              setsCount: prevDates[d].setsCount,
+              exercisesCount: prevDates[d].exSet.size,
+            };
+          });
+        }
+
+        // Overlay today's live session totals
+        let tVol = 0;
+        let tSets = 0;
+        let tEx = 0;
+        exercises.forEach((ex) => {
+          let hadSet = false;
+          ex.sets.forEach((s) => {
+            if (!s.today) return;
+            const hasW = hasVal(s.today.weight) && !isNaN(Number(s.today.weight));
+            const hasR = hasVal(s.today.reps) && !isNaN(Number(s.today.reps));
+            if (!hasW && !hasR) return;
+            hadSet = true;
+            tSets++;
+            if (hasW && hasR && Number(s.today.weight) > 0 && Number(s.today.reps) > 0) {
+              tVol += Number(s.today.weight) * Number(s.today.reps);
+            }
+          });
+          if (hadSet) tEx++;
+        });
+        if (tSets > 0) {
+          byDate[state.todayStr] = {
+            date: state.todayStr,
+            volume: Math.round(tVol),
+            setsCount: tSets,
+            exercisesCount: tEx,
+            isToday: true,
+          };
+        }
+
+        return Object.keys(byDate)
+          .sort()
+          .map((d) => byDate[d]);
       }
 
       /* ---------- Rendering ---------- */
@@ -1146,6 +1560,7 @@
         renderDayTabs();
         renderSyncStatus();
         renderExercises();
+        renderGraph();
         renderSuggestions();
       }
 
@@ -1306,6 +1721,267 @@
           .join("");
       }
 
+      /* ---------- Graph Renderer (Pure Inline SVG, Offline-Ready) ---------- */
+      function renderGraph() {
+        const exercises = getMergedExercises(state.activeTab);
+        if (exercises.length === 0) {
+          els.progressSection.style.display = "none";
+          return;
+        }
+        els.progressSection.style.display = "block";
+
+        // Validate / pick default target exercise
+        const validKeys = new Set([ALL_KEY, ...exercises.map((e) => e.exKey)]);
+        if (!state.graphTarget || !validKeys.has(state.graphTarget)) {
+          // Pick first exercise that already has data, else first exercise
+          const withData = exercises.find((ex) => buildExerciseSeries(ex).length > 0);
+          state.graphTarget = withData ? withData.exKey : exercises[0].exKey;
+          state.selectedPointIdx = null;
+        }
+
+        const isAll = state.graphTarget === ALL_KEY;
+
+        // Populate dropdown
+        els.graphExerciseSelect.innerHTML =
+          exercises
+            .map(
+              (ex) =>
+                `<option value="${escapeHtml(ex.exKey)}" ${ex.exKey === state.graphTarget ? "selected" : ""}>${escapeHtml(ex.name)}</option>`
+            )
+            .join("") +
+          `<option value="${ALL_KEY}" ${isAll ? "selected" : ""}>All ${escapeHtml(state.activeTab)} (Session Volume)</option>`;
+
+        // Metric pills depend on mode
+        const metricOptions = isAll
+          ? [
+              { id: "volume", label: "Total Volume" },
+              { id: "sets", label: "Total Sets" },
+            ]
+          : [
+              { id: "weight", label: "Top kg" },
+              { id: "1rm", label: "Est. 1RM" },
+              { id: "volume", label: "Volume" },
+            ];
+
+        if (!metricOptions.some((m) => m.id === state.graphMetric)) {
+          state.graphMetric = metricOptions[0].id;
+          state.selectedPointIdx = null;
+        }
+
+        const useGreen = !isAll && (state.graphMetric === "weight" || state.graphMetric === "1rm");
+        const strokeHex = useGreen ? "#22c55e" : "#38bdf8";
+
+        els.graphMetricPills.innerHTML = metricOptions
+          .map((m) => {
+            const active = m.id === state.graphMetric ? "active" : "";
+            const gCls = useGreen && active ? "green-mode" : "";
+            return `<button type="button" class="metric-pill ${active} ${gCls}" data-metric="${m.id}">${escapeHtml(m.label)}</button>`;
+          })
+          .join("");
+
+        // Build series points
+        const rawSeries = isAll
+          ? buildSessionSeries(state.activeTab, exercises)
+          : buildExerciseSeries(exercises.find((e) => e.exKey === state.graphTarget));
+
+        const fieldMap = {
+          weight: { key: "maxWeight", unit: "kg", label: "Top Weight" },
+          "1rm": { key: "est1RM", unit: "kg", label: "Est. 1RM" },
+          volume: { key: "volume", unit: "kg·reps", label: "Volume" },
+          sets: { key: "setsCount", unit: "sets", label: "Sets" },
+        };
+        const meta = fieldMap[state.graphMetric];
+
+        const pts = rawSeries
+          .map((r) => ({ ...r, val: r[meta.key] }))
+          .filter((r) => hasVal(r.val) && !isNaN(Number(r.val)) && (meta.key === "volume" ? r.val >= 0 : r.val > 0));
+
+        state.currentSeries = pts;
+
+        const targetLabel = isAll
+          ? `All ${state.activeTab} sessions`
+          : exercises.find((e) => e.exKey === state.graphTarget)?.name || "";
+        els.progressSub.textContent = `${targetLabel} · ${pts.length} session${pts.length === 1 ? "" : "s"}`;
+
+        // Check if legacy Code.gs is still running (no historyEnabled flag)
+        const cachedTab = state.cache[state.activeTab];
+        const usingLegacyBackend = Boolean(hasConfig() && cachedTab && !cachedTab.historyEnabled);
+
+        if (pts.length === 0) {
+          els.progressDelta.style.display = "none";
+          els.graphStatsStrip.innerHTML = `
+            <div class="stat-tile"><div class="k">Latest</div><div class="v">—</div></div>
+            <div class="stat-tile"><div class="k">Best</div><div class="v">—</div></div>
+            <div class="stat-tile"><div class="k">Sessions</div><div class="v">0</div></div>
+          `;
+          els.chartReadout.innerHTML = `<span>${escapeHtml(meta.label)}</span><span>No data yet</span>`;
+          els.chartContainer.innerHTML = `<div class="chart-empty">Log a set for <strong>${escapeHtml(targetLabel)}</strong> and tap ✓ to plot your progress here.</div>`;
+          els.chartNote.style.display = "none";
+          return;
+        }
+
+        const latest = pts[pts.length - 1];
+        const best = Math.max(...pts.map((p) => p.val));
+        const unitShort = meta.unit === "kg·reps" ? "" : ` ${meta.unit}`;
+
+        // Delta badge vs previous session
+        if (pts.length >= 2) {
+          const prev = pts[pts.length - 2];
+          const diff = Math.round((latest.val - prev.val) * 10) / 10;
+          els.progressDelta.style.display = "inline-block";
+          els.progressDelta.className = "delta-badge";
+          if (diff > 0) {
+            els.progressDelta.classList.add("up");
+            els.progressDelta.textContent = `+${fmtNum(diff)}${unitShort}`;
+          } else if (diff < 0) {
+            els.progressDelta.classList.add("down");
+            els.progressDelta.textContent = `${fmtNum(diff)}${unitShort}`;
+          } else {
+            els.progressDelta.textContent = "Same";
+          }
+        } else {
+          els.progressDelta.style.display = "none";
+        }
+
+        els.graphStatsStrip.innerHTML = `
+          <div class="stat-tile"><div class="k">Latest</div><div class="v">${escapeHtml(fmtNum(latest.val) + (meta.unit === "kg" ? " kg" : ""))}</div></div>
+          <div class="stat-tile"><div class="k">Best</div><div class="v">${escapeHtml(fmtNum(best) + (meta.unit === "kg" ? " kg" : ""))}</div></div>
+          <div class="stat-tile"><div class="k">Sessions</div><div class="v">${pts.length}</div></div>
+        `;
+
+        // Active selected point (defaults to latest)
+        let selIdx = state.selectedPointIdx;
+        if (selIdx === null || selIdx < 0 || selIdx >= pts.length) selIdx = pts.length - 1;
+        state.selectedPointIdx = selIdx;
+        updateChartReadout(pts[selIdx], meta, isAll);
+
+        // Draw responsive SVG chart
+        const W = 360;
+        const H = 175;
+        const padL = 44;
+        const padR = 16;
+        const padT = 16;
+        const padB = 28;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const vals = pts.map((p) => p.val);
+        let minV = Math.min(...vals);
+        let maxV = Math.max(...vals);
+
+        if (minV === maxV) {
+          const pad = Math.max(meta.key === "volume" ? 50 : 2.5, maxV * 0.08);
+          minV = Math.max(0, minV - pad);
+          maxV = maxV + pad;
+        } else {
+          const span = maxV - minV;
+          minV = Math.max(0, minV - span * 0.18);
+          maxV = maxV + span * 0.15;
+        }
+
+        const xAt = (i) => (pts.length === 1 ? padL + plotW / 2 : padL + (i / (pts.length - 1)) * plotW);
+        const yAt = (v) => padT + (1 - (v - minV) / (maxV - minV || 1)) * plotH;
+
+        const coords = pts.map((p, i) => ({ x: xAt(i), y: yAt(p.val), p, i }));
+
+        // Grid ticks (3 lines: max, mid, min)
+        const midV = (minV + maxV) / 2;
+        const gridTicks = [maxV, midV, minV];
+        const gridHtml = gridTicks
+          .map((t) => {
+            const y = yAt(t).toFixed(1);
+            return `
+              <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#243041" stroke-dasharray="3 3" stroke-width="1" />
+              <text x="${padL - 7}" y="${(Number(y) + 4).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="10.5" font-weight="600">${escapeHtml(fmtNum(t, 0))}</text>
+            `;
+          })
+          .join("");
+
+        // Line + gradient area path (when >= 2 points)
+        let lineHtml = "";
+        if (coords.length >= 2) {
+          const lineD = coords.map((c, idx) => `${idx === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+          const areaD = `${lineD} L${coords[coords.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L${coords[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+          lineHtml = `
+            <path d="${areaD}" fill="url(#gymlogAreaGrad)" />
+            <path d="${lineD}" fill="none" stroke="${strokeHex}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+          `;
+        }
+
+        // X-axis labels (avoid overlap)
+        const xIndices = new Set([0, coords.length - 1]);
+        if (coords.length >= 4) {
+          xIndices.add(Math.floor((coords.length - 1) / 2));
+        }
+        const xLabelsHtml = Array.from(xIndices)
+          .sort((a, b) => a - b)
+          .map((idx) => {
+            const c = coords[idx];
+            const anchor =
+              coords.length === 1 ? "middle" : idx === 0 ? "start" : idx === coords.length - 1 ? "end" : "middle";
+            const label = c.p.isToday ? "Today" : formatShortDate(c.p.date);
+            return `<text x="${c.x.toFixed(1)}" y="${H - 7}" text-anchor="${anchor}" fill="${c.p.isToday ? "#e2e8f0" : "#64748b"}" font-size="10.5" font-weight="600">${escapeHtml(label)}</text>`;
+          })
+          .join("");
+
+        // Dots + fat thumb hit targets
+        const dotsHtml = coords
+          .map((c) => {
+            const isSel = c.i === selIdx;
+            const ring = isSel ? `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="8" fill="${strokeHex}" fill-opacity="0.22" />` : "";
+            const dot = `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel ? 5 : 3.8}" fill="${c.p.isToday ? "#f8fafc" : strokeHex}" stroke="${strokeHex}" stroke-width="2" />`;
+            const hit = `<circle class="chart-point-hit" data-pt-idx="${c.i}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="16" fill="transparent" />`;
+            return ring + dot + hit;
+          })
+          .join("");
+
+        els.chartContainer.innerHTML = `
+          <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(meta.label)} chart">
+            <defs>
+              <linearGradient id="gymlogAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${strokeHex}" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="${strokeHex}" stop-opacity="0.01" />
+              </linearGradient>
+            </defs>
+            ${gridHtml}
+            ${lineHtml}
+            ${xLabelsHtml}
+            ${dotsHtml}
+          </svg>
+        `;
+
+        // Helper caption
+        if (usingLegacyBackend) {
+          els.chartNote.style.display = "block";
+          els.chartNote.textContent = "Showing latest sessions. Update & redeploy Code.gs to plot full multi-week history.";
+        } else if (pts.length === 1) {
+          els.chartNote.style.display = "block";
+          els.chartNote.textContent = "Log another session on a different day to draw your trend line. Tap any dot for details.";
+        } else {
+          els.chartNote.style.display = "none";
+        }
+      }
+
+      function updateChartReadout(pt, meta, isAll) {
+        if (!pt) {
+          els.chartReadout.innerHTML = "";
+          return;
+        }
+        const dateLbl = pt.isToday ? `Today (${formatShortDate(pt.date)})` : formatShortDate(pt.date);
+        const valText =
+          meta.unit === "kg"
+            ? `${fmtNum(pt.val)} kg`
+            : meta.unit === "sets"
+            ? `${fmtNum(pt.val, 0)} set${pt.val === 1 ? "" : "s"}`
+            : `${fmtNum(pt.val, 0)} kg·reps`;
+        const extra = isAll
+          ? `${pt.exercisesCount || 0} ex · ${pt.setsCount || 0} sets`
+          : pt.maxWeight && pt.bestReps
+          ? `Best ${fmtNum(pt.maxWeight)}×${pt.bestReps} · ${pt.setsCount} sets`
+          : `${pt.setsCount || 0} sets`;
+        els.chartReadout.innerHTML = `<span><strong>${escapeHtml(dateLbl)}</strong> · ${escapeHtml(extra)}</span><strong>${escapeHtml(valText)}</strong>`;
+      }
+
       function renderSuggestions() {
         els.exerciseSuggestions.innerHTML = getAllKnownExerciseNames()
           .map((n) => `<option value="${escapeHtml(n)}"></option>`)
@@ -1381,11 +2057,18 @@
         const summary = `${weight !== "" ? weight + " kg" : ""}${weight !== "" && reps !== "" ? " × " : ""}${reps !== "" ? reps : ""}`;
         showToast(hasConfig() && navigator.onLine ? `Saved ${summary}` : `Queued offline: ${summary}`);
 
-        // Refresh logged counter smoothly
+        // Refresh logged counter and live graph smoothly
         const exercises = getMergedExercises(tab);
         let loggedSets = 0;
         exercises.forEach((ex) => ex.sets.forEach((s) => { if (s.today) loggedSets++; }));
         els.summaryText.innerHTML = `<strong>${exercises.length}</strong> exercise${exercises.length === 1 ? "" : "s"} · <strong>${loggedSets}</strong> set${loggedSets === 1 ? "" : "s"} logged today`;
+
+        // Auto-focus graph on the exercise just logged (unless viewing All volume)
+        if (state.graphTarget !== ALL_KEY) {
+          state.graphTarget = exKey;
+        }
+        state.selectedPointIdx = null;
+        renderGraph();
 
         flushQueue();
       }
@@ -1416,7 +2099,7 @@
         const batch = [...state.queue];
         try {
           // text/plain avoids CORS preflight OPTIONS requests on Google Apps Script
-          const res = await fetch(state.settings.url.trim(), {
+          const res = await fetchWithTimeout(state.settings.url.trim(), {
             method: "POST",
             redirect: "follow",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1450,7 +2133,6 @@
             showToast(`Synced ${ackSet.size} set${ackSet.size === 1 ? "" : "s"}`);
           }
 
-          // Only re-render DOM if user isn't actively typing into an input
           const activeTag = document.activeElement && document.activeElement.tagName;
           if (activeTag !== "INPUT") {
             renderExercises();
@@ -1469,7 +2151,8 @@
             });
           }
         } catch (err) {
-          state.lastSyncError = err.message || "Network error";
+          state.lastSyncError =
+            err && err.name === "AbortError" ? "Timed out (tap to retry)" : err.message || "Network error";
           if (manual) showToast("Sync failed — kept in queue");
         } finally {
           state.isSyncing = false;
@@ -1485,7 +2168,7 @@
             tab,
             key: state.settings.key || "",
           });
-          const res = await fetch(`${state.settings.url.trim()}?${qs.toString()}`, {
+          const res = await fetchWithTimeout(`${state.settings.url.trim()}?${qs.toString()}`, {
             method: "GET",
             redirect: "follow",
           });
@@ -1496,21 +2179,24 @@
           state.cache[tab] = {
             fetchedAt: Date.now(),
             today: data.today || state.todayStr,
+            historyEnabled: Boolean(data.historyEnabled),
+            sessionHistory: Array.isArray(data.sessionHistory) ? data.sessionHistory : null,
             exercises: data.exercises || [],
           };
           saveJSON(KEYS.cache, state.cache);
           state.lastSyncError = "";
 
-          // Avoid overwriting focused inputs while typing
           const activeTag = document.activeElement && document.activeElement.tagName;
           if (state.activeTab === tab && activeTag !== "INPUT") {
             renderExercises();
+            renderGraph();
             renderSuggestions();
           }
           renderSyncStatus();
           if (!silent) showToast(`Refreshed ${tab}`);
         } catch (err) {
-          state.lastSyncError = err.message || "Load error";
+          state.lastSyncError =
+            err && err.name === "AbortError" ? "Timed out (tap to retry)" : err.message || "Load error";
           renderSyncStatus();
           if (!silent) showToast(`Refresh failed: ${state.lastSyncError}`);
         }
@@ -1541,14 +2227,39 @@
         const tab = btn.dataset.tab;
         if (tab === state.activeTab) return;
         state.activeTab = tab;
+        state.selectedPointIdx = null;
         renderAll();
         fetchTab(tab, true);
       });
 
       els.jumpTodayBtn.addEventListener("click", () => {
         state.activeTab = getTodayTab();
+        state.selectedPointIdx = null;
         renderAll();
         fetchTab(state.activeTab, true);
+      });
+
+      els.graphExerciseSelect.addEventListener("change", () => {
+        state.graphTarget = els.graphExerciseSelect.value;
+        state.selectedPointIdx = null;
+        renderGraph();
+      });
+
+      els.graphMetricPills.addEventListener("click", (e) => {
+        const pill = e.target.closest("[data-metric]");
+        if (!pill) return;
+        state.graphMetric = pill.dataset.metric;
+        state.selectedPointIdx = null;
+        renderGraph();
+      });
+
+      els.chartContainer.addEventListener("click", (e) => {
+        const hit = e.target.closest("[data-pt-idx]");
+        if (!hit) return;
+        const idx = Number(hit.dataset.ptIdx);
+        if (isNaN(idx) || idx < 0 || idx >= state.currentSeries.length) return;
+        state.selectedPointIdx = idx;
+        renderGraph();
       });
 
       els.syncPill.addEventListener("click", () => flushQueue(true));
@@ -1584,7 +2295,6 @@
         const exKey = norm(name);
         ensureLocalBuckets(tab);
 
-        // Unhide if previously hidden
         state.local.hiddenByTab[tab] = state.local.hiddenByTab[tab].filter((k) => k !== exKey);
         const existing = state.local.addedByTab[tab].find((a) => norm(a.name) === exKey);
         if (!existing) {
@@ -1595,6 +2305,7 @@
         els.exerciseNameInput.value = "";
         closeModal("addExerciseModal");
         renderExercises();
+        renderGraph();
         renderSuggestions();
 
         const targetCard = els.exerciseList.querySelector(`[data-exkey="${CSS.escape(exKey)}"]`);
@@ -1657,7 +2368,9 @@
           }
           state.local.addedByTab[tab] = state.local.addedByTab[tab].filter((a) => norm(a.name) !== exKey);
           saveJSON(KEYS.local, state.local);
+          if (state.graphTarget === exKey) state.graphTarget = "";
           renderExercises();
+          renderGraph();
           showToast(`Hidden from ${tab}`);
         }
       });
@@ -1701,7 +2414,7 @@
         els.connStatus.textContent = "Testing connection…";
         try {
           const qs = new URLSearchParams({ action: "ping", key });
-          const res = await fetch(`${url}?${qs.toString()}`, { method: "GET", redirect: "follow" });
+          const res = await fetchWithTimeout(`${url}?${qs.toString()}`, { method: "GET", redirect: "follow" });
           const data = await res.json();
           if (data && data.ok) {
             els.connStatus.classList.add("ok");
@@ -1711,7 +2424,8 @@
           }
         } catch (err) {
           els.connStatus.classList.add("err");
-          els.connStatus.textContent = `Failed: ${err.message}`;
+          const msg = err && err.name === "AbortError" ? "Request timed out — check URL or signal." : err.message;
+          els.connStatus.textContent = `Failed: ${msg}`;
         }
       });
 
@@ -1742,6 +2456,7 @@
         state.cache = {};
         saveJSON(KEYS.cache, state.cache);
         renderExercises();
+        renderGraph();
         showToast("Cache cleared");
         fetchTab(state.activeTab, true);
       });
@@ -1754,6 +2469,7 @@
         state.lastSyncError = "";
         renderSyncStatus();
         renderExercises();
+        renderGraph();
         showToast("Queue cleared");
       });
 
